@@ -327,7 +327,7 @@ const TRANSLATIONS = {
     "Instagram Live": ["인스타그램 라이브", "Instagram 直播", "Instagram 直播"],
     "Red Velvet Facebook": ["레드벨벳 페이스북", null, null],
     "Yu Hee-yeol's Sketchbook": ["유희열의 스케치북", "柳熙烈的写生簿", "柳熙烈的寫生簿"],
-    "The Seasons": ["더 시즌즈: 10CM의 쓰담쓰담", null, null],
+    "The Seasons": ["더 시즌즈", null, null],
     "SM Classics Live 2025": ["SM 클래식스 라이브 2025", null, null],
     "Red Velvet Instagram": ["레드벨벳 인스타그램", null, null],
     "TV": [null, "电视", "電視"],
