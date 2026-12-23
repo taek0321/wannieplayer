@@ -500,5 +500,12 @@ const SONGS = [
   { file: "I Want You-2026-Challenge.mp3", title: "I Want You", original: "ENHYPEN", year: 2026, program: "Challenge", added: "2026-12-08" },
   { file: "Darling-2026-Challenge.mp3", title: "Darling", original: "D.O.", year: 2026, program: "Challenge", added: "2026-12-08" },
   { file: "Before Sunrise (with Isaac Hong)-2026-Challenge.mp3", title: "Before Sunrise (with Isaac Hong)", original: "WENDY", year: 2026, program: "Challenge", added: "2026-12-08" },
-  { file: "CONTINUE-2026-Challenge.mp3", title: "CONTINUE", original: "KYUHYUN", year: 2026, program: "Challenge", added: "2026-12-08" }
+  { file: "CONTINUE-2026-Challenge.mp3", title: "CONTINUE", original: "KYUHYUN", year: 2026, program: "Challenge", added: "2026-12-08" },
+  { file: "Special Dust_PMC SHOW_2026.mp3", title: "Special Dust", original: "WENDY", year: 2026, program: "PMC SHOW", added: "2026-12-23" },
+  { file: "When This Rain Stops_PMC SHOW_2026.mp3", title: "When This Rain Stops", original: "WENDY", year: 2026, program: "PMC SHOW", added: "2026-12-23" },
+  { file: "All I Want for Christmas Is You_PMC SHOW_2026.mp3", title: "All I Want for Christmas Is You", original: "Mariah Carey", year: 2026, program: "PMC SHOW", added: "2026-12-23" },
+  { file: "25th_WOULD YOU RECORD_2026.mp3", title: "25th", original: "Tori Kelly", year: 2026, program: "WOULD YOU RECORD", added: "2026-12-23" },
+  { file: "SNOW (feat. Lee Moon Sae)_WOULD YOU RECORD_2026.mp3", title: "Snow", original: "Zion.T (feat. Lee Moon-sae)", year: 2026, program: "WOULD YOU RECORD", added: "2026-12-23" },
+  { file: "Must Have Love_WOULD YOU RECORD_2026.mp3", title: "Must Have Love", original: "SG WANNABE & Brown Eyed Girls", year: 2026, program: "WOULD YOU RECORD", added: "2026-12-23" },
+  { file: "Before Sunrise (with 신예찬)_Challenge_2026.mp3", title: "Before Sunrise (with 신예찬)", original: "WENDY", year: 2026, program: "Challenge", added: "2026-12-23" }
 ];

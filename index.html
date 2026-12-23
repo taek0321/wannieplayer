@@ -324,6 +324,13 @@ li.cov.open .covhead .rk, li.cov.open .covhead b { color: var(--accent); }
 .dlgbtns { display: flex; gap: 8px; margin-top: 10px; }
 .dlgbtns .btn { flex: 1; }
 
+.xmascard { position: relative; margin: 14px 0 6px; padding: 18px 16px 12px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); overflow: hidden; }
+.xmascard::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px; background: repeating-linear-gradient(135deg, #D7263D 0 10px, #FFFFFF 10px 20px, #2B8A3E 20px 30px, #FFFFFF 30px 40px); }
+.xmascard .xh { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.xmascard .xh b { display: block; font-size: 1.15rem; }
+.xmascard .xh span { color: var(--muted); font-size: 0.9rem; }
+.xmascard > .link { margin-top: 8px; font-size: 0.9rem; }
+.xmascard ol.songs { margin-top: 6px; }
 .newnote { display: flex; gap: 12px; align-items: flex-start; margin: 14px 0 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
 .newnote .txt { flex: 1; min-width: 0; }
 .newnote b { display: block; margin-bottom: 2px; }
@@ -679,7 +686,7 @@ const PAUSE_PATH = "M6 5h4v14H6zm8 0h4v14h-4z";
 // "bottom" (above the version line), "search" (when a search finds nothing)
 const REQUEST_URL = "https://tally.so/r/RWWWr4";
 const REQUEST_SPOTS = ["top"];
-const VERSION = "2026-12-23 v48";
+const VERSION = "2026-12-23 v49";
 const UI = {
   en: {
     share: "Share song", linkCopied: "Link copied", shareText: "{title} · Wannie’s Music Archive", sharedReady: "Shared song ready. Tap play to listen",
@@ -878,6 +885,69 @@ songs.forEach(s => {
   ].filter(Boolean).map(x => String(x).toLowerCase().replace(/\s+/g, "")).join("|");
 });
 const byId = new Map(songs.map(s => [s.id, s]));
+
+// ---------- Christmas special (hat, snow, playlist): on from XMAS_START until XMAS_END, Korea time ----------
+const XMAS_START = new Date("2026-12-01T00:00:00+09:00");
+const XMAS_END = new Date("2027-01-04T00:00:00+09:00");
+const XMAS_FORCE = (location.search.match(/[?&]xmas=(\d)/) || [])[1];   // ?xmas=1 to preview, ?xmas=0 to switch off
+function xmasOn() {
+  if (XMAS_FORCE === "0") return false;
+  if (XMAS_FORCE === "1") return true;
+  const n = new Date(); return n >= XMAS_START && n < XMAS_END;
+}
+// Christmas playlist, in play order (mp3 file names)
+const XMAS_PLAYLIST = [
+  "All I Want for Christmas Is You_PMC SHOW_2026.mp3",
+  "25th_WOULD YOU RECORD_2026.mp3",
+  "SNOW (feat. Lee Moon Sae)_WOULD YOU RECORD_2026.mp3",
+  "Must Have Love_WOULD YOU RECORD_2026.mp3",
+  "Special Dust_PMC SHOW_2026.mp3",
+  "When This Rain Stops_PMC SHOW_2026.mp3",
+  "White Christmas_Instagram Live_2023.mp3",
+  "Have Yourself A Merry Little Christmas - WENDY.mp3",
+  "My Grown Up Christmas List (Seoul Orchestra Ver.) - WENDY.mp3",
+  "My Grown Up Christmas List_Instagram Live_2022.mp3",
+  "White Christmas_Instagram Live_2022.mp3",
+  "All I Want for Christmas Is You_TV_2021.mp3",
+  "Have Yourself A Merry Little Christmas (Radio) - WENDY.mp3",
+  "My Grown Up Christmas List (Radio Ver.) - WENDY.mp3",
+  "My Grown Up Christmas List_Instagram Live_2018.mp3"
+];
+const XMAS_TEXT = {
+  en: ["🎄 Christmas Playlist", "{n} songs · until Jan 4", "Show songs", "Hide songs"],
+  ko: ["🎄 크리스마스 플레이리스트", "{n}곡 · 1월 4일까지", "곡 보기", "접기"],
+  ja: ["🎄 クリスマスプレイリスト", "{n}曲 · 1月4日まで", "曲を見る", "閉じる"],
+  "zh-Hans": ["🎄 圣诞歌单", "{n} 首 · 至 1 月 4 日", "查看歌曲", "收起"],
+  "zh-Hant": ["🎄 聖誕歌單", "{n} 首 · 至 1 月 4 日", "查看歌曲", "收起"]
+};
+let xmasOpen = false;
+function xmasCard() {
+  const list = XMAS_PLAYLIST.map(f => byId.get(f)).filter(Boolean);
+  if (!list.length) return null;
+  const T = XMAS_TEXT[lang] || XMAS_TEXT.en, ids = list.map(s => s.i);
+  const box = el("section", "xmascard");
+  const head = el("div", "xh");
+  const txt = el("div");
+  txt.append(el("b", null, T[0]), el("span", null, T[1].replace("{n}", list.length)));
+  const play = el("button", "btn", t("topPlayAll"));
+  play.onclick = () => { setQueue(ids); playSong(ids[0], true); };
+  head.append(txt, play);
+  const more = el("button", "link", xmasOpen ? T[3] : T[2]);
+  more.setAttribute("aria-expanded", xmasOpen);
+  more.onclick = () => { xmasOpen = !xmasOpen; render(); };
+  box.append(head, more);
+  if (xmasOpen) {
+    const ol = el("ol", "songs");
+    list.forEach(s => {
+      const row = songRow(s, null);
+      const m = row.querySelector(".main");
+      if (m && !selecting) m.onclick = () => { if (s.i === current) { toggle(); return; } setQueue(ids); playSong(s.i, true); };
+      ol.append(row);
+    });
+    box.append(ol);
+  }
+  return box;
+}
 const bySlug = new Map();
 songs.forEach(s => {
   let base = s.file.replace(/\.[^.]+$/, "").normalize("NFKD").toLowerCase()
@@ -1291,6 +1361,9 @@ function render() {
   if (pl) renderPlaylistHead(c, pl);
   else { renderFilters(); requestAnimationFrame(updateChipNav); }
 
+  if (view === "all" && !pl && !yearFilter && !programFilter && !query && !newOnly && xmasOn()) {
+    const xc = xmasCard(); if (xc) c.append(xc);
+  }
   const list = getVisible();
   visible = list.map(s => s.i);
 
@@ -2676,12 +2749,10 @@ html.xmas .dock::before {
 </style>
 <script>
 (function () {
-  // Christmas look runs from START until END (Korea time). After END the player goes back to normal by itself.
-  var START = new Date("2026-12-01T00:00:00+09:00");
-  var END = new Date("2027-01-04T00:00:00+09:00");
-  var force = (location.search.match(/[?&]xmas=(\d)/) || [])[1];   // ?xmas=1 to preview, ?xmas=0 to switch off
-  var now = new Date();
-  if (force === "0" || (force !== "1" && (now < START || now >= END))) return;
+  // Christmas look runs until XMAS_END (Korea time). After that the player goes back to normal by itself.
+  // Dates are set once, as XMAS_START / XMAS_END in the main script
+  var END = XMAS_END, force = XMAS_FORCE, now = new Date();
+  if (!xmasOn()) return;
 
   var root = document.documentElement, top = document.querySelector("header .top");
   root.classList.add("xmas");
@@ -2728,6 +2799,7 @@ html.xmas .dock::before {
   var left = END - now;
   if (force !== "1" && left < 2147483647) setTimeout(function () {
     root.classList.remove("xmas"); hat.remove(); if (cv) { cancelAnimationFrame(raf); cv.remove(); }
+    try { render(); } catch (e) {}
   }, left);
 })();
 </script>
