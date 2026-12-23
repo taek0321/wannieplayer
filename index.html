@@ -2663,6 +2663,75 @@ if ("serviceWorker" in navigator) {
 <script>
 try { showNewSongsNote(); } catch (e) {}
 </script>
+<!-- ===== Christmas special: starts and ends by itself. Delete this whole block to remove it for good. ===== -->
+<style>
+html.xmas header .top { position: relative; }
+.xmas-hat { position: absolute; left: -12px; top: -27px; width: 48px; height: 34px; transform: rotate(-16deg); pointer-events: none; z-index: 1; filter: drop-shadow(0 2px 2px rgba(0,0,0,.18)); }
+.xmas-snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 6; }
+html.xmas .dock::before {
+  content: ""; position: absolute; left: 16px; right: 16px; top: -8px; height: 14px; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='14' viewBox='0 0 72 14'%3E%3Cpath d='M0 14V9C6 4 12 3 18 6S28 2 36 3S48 8 54 6S66 2 72 9V14Z' fill='%23fff'/%3E%3C/svg%3E") 0 0 / 72px 14px repeat-x;
+  filter: drop-shadow(0 -1px 1px rgba(0,0,0,.12));
+}
+</style>
+<script>
+(function () {
+  // Christmas look runs from START until END (Korea time). After END the player goes back to normal by itself.
+  var START = new Date("2026-12-01T00:00:00+09:00");
+  var END = new Date("2027-01-04T00:00:00+09:00");
+  var force = (location.search.match(/[?&]xmas=(\d)/) || [])[1];   // ?xmas=1 to preview, ?xmas=0 to switch off
+  var now = new Date();
+  if (force === "0" || (force !== "1" && (now < START || now >= END))) return;
+
+  var root = document.documentElement, top = document.querySelector("header .top");
+  root.classList.add("xmas");
+  var hat = document.createElement("span");
+  hat.className = "xmas-hat"; hat.setAttribute("aria-hidden", "true");
+  hat.innerHTML = '<svg viewBox="0 0 48 34" width="48" height="34"><path d="M5 24 C9 15 18 8 29 7 C35 7 39 10 39 15 C35 13 31 14 29 17 C27 19 27 22 28 24 Z" fill="#D7263D"/><path d="M29 7 C35 7 39 10 39 15 C37 14 35 14 33 14 C33 11 31 9 29 7 Z" fill="#A8182B"/><rect x="1" y="21" width="33" height="10" rx="5" fill="#FFFFFF"/><circle cx="39" cy="16" r="5" fill="#FFFFFF"/></svg>';
+  if (top) top.prepend(hat);
+
+  var cv = null, raf = 0;
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!reduce) {
+    cv = document.createElement("canvas"); cv.className = "xmas-snow"; cv.setAttribute("aria-hidden", "true");
+    document.body.appendChild(cv);
+    var g = cv.getContext("2d"), W = 0, H = 0, dpr = 1, flakes = [], tick = 0, color = "#fff";
+    function size() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
+      cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var n = Math.round(Math.min(90, Math.max(35, W / 9)));
+      while (flakes.length < n) flakes.push(make(true));
+      flakes.length = n;
+    }
+    function make(any) { return { x: Math.random() * W, y: any ? Math.random() * H : -6, r: 1 + Math.random() * 2.6, v: 0.35 + Math.random() * 0.8, d: Math.random() * 6.28, s: 0.4 + Math.random() * 0.8 }; }
+    function pickColor() {
+      var bg = getComputedStyle(root).getPropertyValue("--bg").trim().replace("#", "");
+      var lum = bg.length === 6 ? (parseInt(bg.slice(0, 2), 16) * 0.3 + parseInt(bg.slice(2, 4), 16) * 0.59 + parseInt(bg.slice(4, 6), 16) * 0.11) : 0;
+      color = lum > 150 ? "rgba(122,141,196,0.6)" : "rgba(255,255,255,0.85)";
+    }
+    function frame() {
+      raf = requestAnimationFrame(frame);
+      if (document.hidden) return;
+      if (tick++ % 60 === 0) pickColor();
+      g.clearRect(0, 0, W, H); g.fillStyle = color; g.beginPath();
+      for (var i = 0; i < flakes.length; i++) {
+        var f = flakes[i]; f.y += f.v; f.d += 0.01 * f.s; f.x += Math.sin(f.d) * 0.4;
+        if (f.y > H + 6) { flakes[i] = make(false); continue; }
+        g.moveTo(f.x + f.r, f.y); g.arc(f.x, f.y, f.r, 0, 6.2832);
+      }
+      g.fill();
+    }
+    size(); addEventListener("resize", size); frame();
+  }
+
+  // If the page is left open past END, switch back to normal right then
+  var left = END - now;
+  if (force !== "1" && left < 2147483647) setTimeout(function () {
+    root.classList.remove("xmas"); hat.remove(); if (cv) { cancelAnimationFrame(raf); cv.remove(); }
+  }, left);
+})();
+</script>
+<!-- ===== end of Christmas special ===== -->
 <!-- Cloudflare Web Analytics (visits only) --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f60fed2b0f6b463cbc1b7687689f63ee"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
