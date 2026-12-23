@@ -686,7 +686,7 @@ const PAUSE_PATH = "M6 5h4v14H6zm8 0h4v14h-4z";
 // "bottom" (above the version line), "search" (when a search finds nothing)
 const REQUEST_URL = "https://tally.so/r/RWWWr4";
 const REQUEST_SPOTS = ["top"];
-const VERSION = "2026-12-23 v49";
+const VERSION = "2026-12-23 v50";
 const UI = {
   en: {
     share: "Share song", linkCopied: "Link copied", shareText: "{title} · Wannie’s Music Archive", sharedReady: "Shared song ready. Tap play to listen",
@@ -866,13 +866,13 @@ function musicBase(part) {
   if (!base.endsWith("/")) base += "/";
   return base;
 }
-const songs = (typeof SONGS !== "undefined" ? SONGS : []).map((s, i) => ({
+const songs = (typeof SONGS !== "undefined" ? SONGS : []).filter(s => !s.draft).map((s, i) => ({   // draft entries are skipped before numbering, so i always matches the position
   ...s,
   i,
   id: s.file,
   year: s.year ? String(s.year) : "",
   src: musicBase(s.part) + encodeURIComponent(s.file)
-})).filter(s => !s.draft);
+}));
 songs.forEach(s => {
   s.search = [
     ...allForms(TR.titles, s.title), ...((TR.titleByFile && TR.titleByFile[s.file]) || []),
