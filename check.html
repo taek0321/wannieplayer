@@ -39,7 +39,7 @@ function musicBase(part) {
   if (!base.endsWith("/")) base += "/";
   return base;
 }
-const list = typeof SONGS !== "undefined" ? SONGS : [];
+const list = (typeof SONGS !== "undefined" ? SONGS : []).filter(s => !s.draft);
 const res = { miss: [], broke: [], ok: [] };
 const slow = [];   // songs that timed out the first time; checked again one at a time at the end
 let done = 0;
